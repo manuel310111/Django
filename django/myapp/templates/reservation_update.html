@@ -1,0 +1,30 @@
+{% extends 'base/base.html' %}
+
+{% block content %}
+<main class="full-box main-container">
+    <section class="full-box page-content">
+        <div class="full-box page-header">
+            <h3 class="text-left"><i class="fas fa-sync-alt fa-fw"></i> &nbsp; EDITAR PRÉSTAMO</h3>
+        </div>
+        <div class="container-fluid">
+            </div>
+
+        <div class="container-fluid">
+            <form method="POST" class="form-neon">
+                {% csrf_token %}
+                <fieldset>
+                    <legend><i class="fas fa-hand-holding-usd"></i> &nbsp; Editando Préstamo #{{ prestamo.id }}</legend>
+                    <div class="container-fluid">
+                        {{ form.as_p }}
+                    </div>
+                </fieldset>
+                <br><br>
+                <p class="text-center">
+                    <button type="submit" class="btn btn-raised btn-success btn-sm">ACTUALIZAR</button>
+                    <a href="{% url 'reservation_list' %}" class="btn btn-raised btn-secondary btn-sm">CANCELAR</a>
+                </p>
+            </form>
+        </div>
+    </section>
+</main>
+{% endblock %}

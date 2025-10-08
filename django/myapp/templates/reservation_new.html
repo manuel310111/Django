@@ -1,0 +1,197 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block content %}
+<main class="full-box main-container">
+    <section class="full-box page-content">
+        <nav class="full-box navbar-info">
+            </nav>
+
+        <div class="full-box page-header">
+            <h3 class="text-left">
+                <i class="fas fa-plus fa-fw"></i> &nbsp; NUEVO PRÉSTAMO
+            </h3>
+        </div>
+
+        <div class="container-fluid">
+            <ul class="full-box list-unstyled page-nav-tabs">
+                <li><a class="active" href="{% url 'reservation_new' %}"><i class="fas fa-plus fa-fw"></i> &nbsp; NUEVO PRÉSTAMO</a></li>
+                <li><a href="{% url 'reservation_list' %}"><i class="fas fa-clipboard-list fa-fw"></i> &nbsp; LISTA DE PRÉSTAMOS</a></li>
+                <li><a href="{% url 'reservation_search' %}"><i class="fas fa-search-dollar fa-fw"></i> &nbsp; BUSCAR PRÉSTAMOS</a></li>
+                <li><a href="{% url 'reservation_pending' %}"><i class="fas fa-hand-holding-usd fa-fw"></i> &nbsp; PRÉSTAMOS PENDIENTES</a></li>
+            </ul>
+        </div>
+
+        <div class="container-fluid">
+            <div class="form-neon">
+                <div class="container-fluid">
+                    <p class="text-center" style="font-size: 20px;">
+                        Saldo actual en caja: <strong>${{ saldo|intcomma }}</strong>
+                    </p>
+                </div>
+                <form method="post" id="prestamo-form" autocomplete="off">
+                    {% csrf_token %}
+                    <fieldset>
+                        <legend><i class="fas fa-user-friends"></i> &nbsp; Cliente y Monto</legend>
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-12 col-md-6">
+                                    <div class="form-group">{{ form.cliente.label_tag }}{{ form.cliente }}</div>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="form-group">{{ form.monto.label_tag }}{{ form.monto }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend><i class="fas fa-cogs"></i> &nbsp; Condiciones del Préstamo</legend>
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-12 col-md-6"><div class="form-group">{{ form.tasa_interes.label_tag }}{{ form.tasa_interes }}</div></div>
+                                <div class="col-12 col-md-6"><div class="form-group">{{ form.numero_cuotas.label_tag }}{{ form.numero_cuotas }}</div></div>
+                                <div class="col-12 col-md-6"><div class="form-group">{{ form.forma_pago.label_tag }}{{ form.forma_pago }}</div></div>
+                                <div class="col-12 col-md-6"><div class="form-group">{{ form.tipo_pago.label_tag }}{{ form.tipo_pago }}</div></div>
+                                <div class="col-12 col-md-6"><div class="form-group">{{ form.fecha_entrega.label_tag }}{{ form.fecha_entrega }}</div></div>
+                                <div class="col-12 col-md-6"><div class="form-group">{{ form.interes_mora.label_tag }}{{ form.interes_mora }}</div></div>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <br><br>
+                    <p class="text-center">
+                        <button type="submit" class="btn btn-raised btn-success btn-sm"><i class="far fa-save"></i> &nbsp; GUARDAR PRÉSTAMO</button>
+                    </p>
+                </form>
+            </div>
+        </div>
+
+        <div class="container-fluid" id="plan-pagos-container" style="margin-top: 40px;">
+            <div class="form-neon">
+                <h4 class="text-center">Plan de Pagos (Vista Previa)</h4>
+                <div id="calculando-alert" class="alert alert-info text-center">
+                    <i class="fas fa-calculator me-2"></i>
+                    Complete el formulario para ver el plan de pagos.
+                </div>
+                <div id="resultados-calculadora" style="display:none;">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead>
+                                <tr>
+                                    <th># Cuota</th>
+                                    <th>Fecha Vencimiento</th>
+                                    <th>Capital</th>
+                                    <th>Interés</th>
+                                    <th>Total Cuota</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-cuotas">
+                                </tbody>
+                        </table>
+                    </div>
+                    <div class="row mt-4 text-center">
+                        <div class="col-md-4"><h6>Total Capital: <strong id="total-capital">$0.00</strong></h6></div>
+                        <div class="col-md-4"><h6>Total Interés: <strong id="total-interes">$0.00</strong></h6></div>
+                        <div class="col-md-4"><h6>Total a Pagar: <strong id="total-pagar">$0.00</strong></h6></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('prestamo-form');
+    // Seleccionamos los campos que activan el cálculo
+    const calculableFields = form.querySelectorAll('.calculable'); 
+    
+    const resultadosContainer = document.getElementById('resultados-calculadora');
+    const calculandoAlert = document.getElementById('calculando-alert');
+    const tablaCuotas = document.getElementById('tabla-cuotas');
+    const totalCapital = document.getElementById('total-capital');
+    const totalInteres = document.getElementById('total-interes');
+    const totalPagar = document.getElementById('total-pagar');
+    
+    let debounceTimer;
+
+    function calcularPlanPagos() {
+        const formData = new FormData(form);
+        const data = {
+            'monto': parseFloat(formData.get('monto')) || 0,
+            'tasa_interes': parseFloat(formData.get('tasa_interes')) || 0,
+            'numero_cuotas': parseInt(formData.get('numero_cuotas')) || 0,
+            'forma_pago': formData.get('forma_pago') || '',
+            'tipo_pago': formData.get('tipo_pago') || '',
+            'fecha_entrega': formData.get('fecha_entrega') || ''
+        };
+        
+        if (data.monto <= 0 || data.numero_cuotas <= 0) {
+            resultadosContainer.style.display = 'none';
+            calculandoAlert.style.display = 'block';
+            calculandoAlert.textContent = 'Complete los campos para calcular.';
+            return;
+        }
+        
+        calculandoAlert.style.display = 'block';
+        calculandoAlert.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculando...';
+        resultadosContainer.style.display = 'none';
+        
+        fetch("{% url 'calcular_plan' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                calculandoAlert.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${data.error}`;
+                return;
+            }
+            
+            if (data.cuotas && data.cuotas.length > 0) {
+                let cuotasHTML = '';
+                let capTotal = 0;
+                let intTotal = 0;
+                
+                data.cuotas.forEach(cuota => {
+                    cuotasHTML += `
+                        <tr>
+                            <td>${cuota.numero}</td>
+                            <td>${cuota.fecha}</td>
+                            <td>${cuota.capital.toFixed(2)}</td>
+                            <td>${cuota.interes.toFixed(2)}</td>
+                            <td>${cuota.cuota.toFixed(2)}</td>
+                        </tr>
+                    `;
+                    capTotal += parseFloat(cuota.capital);
+                    intTotal += parseFloat(cuota.interes);
+                });
+                
+                tablaCuotas.innerHTML = cuotasHTML;
+                totalCapital.textContent = `$${capTotal.toFixed(2)}`;
+                totalInteres.textContent = `$${intTotal.toFixed(2)}`;
+                totalPagar.textContent = `$${(capTotal + intTotal).toFixed(2)}`;
+                
+                calculandoAlert.style.display = 'none';
+                resultadosContainer.style.display = 'block';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            calculandoAlert.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Error en el cálculo.`;
+        });
+    }
+    
+    calculableFields.forEach(field => {
+        field.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(calcularPlanPagos, 500); // Espera 0.5s después de escribir
+        });
+    });
+});
+</script>
+{% endblock %}

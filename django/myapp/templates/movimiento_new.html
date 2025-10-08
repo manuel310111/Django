@@ -1,0 +1,62 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- No necesitas <body> ni <html> aquí, ya están en base.html -->
+
+<section class="full-box page-content">
+
+    <!-- Encabezado de página -->
+    <div class="full-box page-header">
+        <h3 class="text-left">
+            <i class="fas fa-plus fa-fw"></i> &nbsp; AGREGAR ITEM
+        </h3>
+        <p class="text-justify">
+            Aquí puedes registrar un nuevo movimiento de caja.
+        </p>
+    </div>
+
+    <!-- Navegación de pestañas -->
+    <div class="container-fluid">
+    <ul class="full-box list-unstyled page-nav-tabs">
+        <li>
+            <a class="active" href="{% url 'movimiento_new' %}"><i class="fas fa-plus fa-fw"></i> &nbsp; AGREGAR MOVIMIENTO</a>
+        </li>
+        <li>
+            <a href="{% url 'movimiento_list' %}"><i class="fas fa-clipboard-list fa-fw"></i> &nbsp; LISTA DE MOVIMIENTOS</a>
+        </li>
+        <li>
+            <a href="{% url 'movimiento_search' %}"><i class="fas fa-search fa-fw"></i> &nbsp; BUSCAR MOVIMIENTO</a>
+        </li>
+    </ul>
+</div>
+
+    <!-- Formulario -->
+    <div class="container mt-4">
+        <h2>Agregar Item</h2>
+        <p><strong>Saldo actual:</strong> {{ saldo }}</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form.concepto.label_tag }}
+                    {{ form.concepto }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.tipo.label_tag }}
+                    {{ form.tipo }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.monto.label_tag }}
+                    {{ form.monto }}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success mt-3">
+                <i class="fas fa-save"></i> Guardar
+            </button>
+        </form>
+    </div>
+
+</section>
+{% endblock %}

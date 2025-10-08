@@ -1,0 +1,27 @@
+{% extends 'base/base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h3>Pagar Cuota #{{ cuota.numero_cuota }}</h3>
+        </div>
+        <div class="card-body">
+            <p><strong>Préstamo:</strong> #{{ cuota.prestamo.id }}</p>
+            <p><strong>Cliente:</strong> {{ cuota.prestamo.cliente.nombre }}</p>
+            <p><strong>Monto a pagar:</strong> ${{ cuota.total_cuota|intcomma }}</p>
+            
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check-circle"></i> Confirmar Pago
+                </button>
+                <a href="{% url 'detalle_prestamo' cuota.prestamo.id %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

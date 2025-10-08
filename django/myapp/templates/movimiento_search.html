@@ -1,0 +1,94 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+<main class="full-box main-container">
+    <section class="full-box page-content">
+        <nav class="full-box navbar-info">
+            </nav>
+
+        <div class="full-box page-header">
+            <h3 class="text-left">
+                <i class="fas fa-search fa-fw"></i> &nbsp; BUSCAR MOVIMIENTO
+            </h3>
+        </div>
+
+        <div class="container-fluid">
+            <ul class="full-box list-unstyled page-nav-tabs">
+                <li><a href="{% url 'movimiento_new' %}"><i class="fas fa-plus fa-fw"></i> &nbsp; AGREGAR MOVIMIENTO</a></li>
+                <li><a href="{% url 'movimiento_list' %}"><i class="fas fa-clipboard-list fa-fw"></i> &nbsp; LISTA DE MOVIMIENTOS</a></li>
+                <li><a class="active" href="{% url 'movimiento_search' %}"><i class="fas fa-search fa-fw"></i> &nbsp; BUSCAR MOVIMIENTO</a></li>
+            </ul>
+        </div>
+
+        <div class="container-fluid">
+            <form class="form-neon" method="GET" action="{% url 'movimiento_search' %}">
+                <div class="container-fluid">
+                    <div class="row justify-content-md-center">
+                        <div class="col-12 col-md-6">
+                            <div class="form-group">
+                                <label for="inputSearch" class="bmd-label-floating">¿Qué movimiento estás buscando?</label>
+                                <input type="text" class="form-control" name="busqueda" id="inputSearch" value="{{ query }}">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <p class="text-center" style="margin-top: 40px;">
+                                <button type="submit" class="btn btn-raised btn-info"><i class="fas fa-search"></i> &nbsp; BUSCAR</button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if query %}
+        <div class="container-fluid">
+            <p class="text-center" style="font-size: 20px;">
+                Resultados de la búsqueda para: <strong>“{{ query }}”</strong>
+            </p>
+            <div class="table-responsive">
+                <table class="table table-dark table-sm">
+                    <thead>
+                        <tr class="text-center roboto-medium">
+                            <th>Fecha</th>
+                            <th>Concepto</th>
+                            <th>Tipo</th>
+                            <th>Monto</th>
+                            <th>Editar</th>
+                            <th>Eliminar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for movimiento in resultados %}
+                        <tr class="text-center">
+                            <td>{{ movimiento.fecha }}</td>
+                            <td>{{ movimiento.concepto }}</td>
+                            <td>
+                                {% if movimiento.tipo == 'ingreso' %}
+                                    <span class="badge bg-success">Ingreso</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Egreso</span>
+                                {% endif %}
+                            </td>
+                            <td>${{ movimiento.monto|floatformat:2 }}</td>
+                            <td>
+                                <a href="{% url 'movimiento_update' movimiento.id %}" class="btn btn-success"><i class="fas fa-sync-alt"></i></a>
+                            </td>
+                            <td>
+                                <a href="{% url 'movimiento_delete' movimiento.id %}" class="btn btn-warning" onclick="return confirm('¿Estás seguro?');"><i class="far fa-trash-alt"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr class="text-center">
+                            <td colspan="6">No se encontraron resultados para esta búsqueda.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+    </section>
+</main>
+{% endblock %}

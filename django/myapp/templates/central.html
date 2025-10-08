@@ -1,0 +1,46 @@
+{% extends 'base/base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<div class="full-box page-header">
+    <h3 class="text-left">🔲 &nbsp; DASHBOARD</h3>
+    <p class="text-justify">
+        Resumen general del estado del sistema.
+    </p>
+</div>
+
+<div class="full-box tile-container">
+    
+    <a href="{% url 'client_list' %}" class="tile">
+        <div class="tile-tittle">Clientes</div>
+        <p><strong>Total: {{ cantidad_clientes }}</strong></p>
+        <div class="tile-icon">🧑🏻</div>
+    </a>
+
+    <a href="{% url 'movimiento_list' %}" class="tile">
+        <div class="tile-tittle">Caja</div>
+        <p><strong>Saldo: ${{ saldo_actual|floatformat:2 }}</strong></p>
+        <div class="tile-icon">💵</div>
+    </a>
+
+    <a href="{% url 'reservation_list' %}" class="tile">
+        <div class="tile-tittle">Prestamos</div>
+        <p><strong>Total: {{ cantidad_prestamos }}</strong></p>
+        <div class="tile-icon">💰</div>
+    </a>
+
+    <a href="{% url 'user_list' %}" class="tile">
+        <div class="tile-tittle">Usuarios</div>
+        <p><strong>Total: {{ cantidad_usuarios }}</strong></p>
+        <div class="tile-icon">🧔🏻</div>
+    </a>
+
+    <a href="#" class="tile"> <div class="tile-tittle">Empresa</div>
+        <div class="tile-icon">🏢</div>
+    </a>
+    
+</div>
+
+{% endblock %}

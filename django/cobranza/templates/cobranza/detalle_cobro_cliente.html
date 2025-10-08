@@ -1,0 +1,89 @@
+<p>Teléfono: {{ cliente.telefono }}</p>
+<p>Dirección: <a href="https://www.google.com/maps/search/?api=1&query={{ cliente.direccion|urlencode }}" target="_blank">{{ cliente.direccion }}</a></p>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Cobro - {{ cliente.nombre }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f8f9fa; }
+        .customer-header { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #dee2e6; }
+        .installment-card { background-color: white; border: 1px solid #dee2e6; border-left: 5px solid #ffc107; padding: 1.5rem; margin-bottom: 1rem; border-radius: 0.25rem; }
+        .modal-body .btn { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="customer-header">
+            <h1>Cobrar a: {{ cliente.nombre }}</h1>
+            <p class="lead">Saldo Total Pendiente: <strong>${{ saldo_total_pendiente|floatformat:2 }}</strong></p>
+            <a href="{% url 'ruta_cobranza' %}" class="btn btn-sm btn-secondary">← Volver a la Ruta</a>
+        </div>
+
+        <h3>Lista de Cuotas Pendientes</h3>
+
+        {% for cuota in cuotas_pendientes %}
+            <div class="installment-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">Cuota #{{ cuota.numero_cuota }}</h5>
+                        <p class="mb-1">Vence: {{ cuota.fecha_vencimiento }}</p>
+                        <p class="mb-0">Saldo de la cuota: <strong>${{ cuota.saldo_cuota|floatformat:2 }}</strong></p>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#pagoModal{{ cuota.id }}">
+                            Registrar Pago
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal fade" id="pagoModal{{ cuota.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Pago para Cuota #{{ cuota.numero_cuota }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p><strong>Saldo de esta cuota: ${{ cuota.saldo_cuota|floatformat:2 }}</strong></p>
+                            <hr>
+                            
+                            <form action="{% url 'detalle_cobro_cliente' cliente.id %}" method="post" class="d-grid gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="cuota_id" value="{{ cuota.id }}">
+                                <input type="hidden" name="monto" value="{{ cuota.saldo_cuota }}">
+                                <button type="submit" class="btn btn-success">Pagar Cuota Completa</button>
+                            </form>
+                            <hr>
+                            
+                            <form action="{% url 'detalle_cobro_cliente' cliente.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="cuota_id" value="{{ cuota.id }}">
+                                {{ form_abono }}
+                                <button type="submit" class="btn btn-info mt-2">Realizar Abono Parcial</button>
+                            </form>
+                            <hr>
+                            
+                            <form action="{% url 'abonar_a_capital' cuota.prestamo.id %}" method="post">
+                                {% csrf_token %}
+                                {{ form_abono_capital }}
+                                <button type="submit" class="btn btn-warning mt-2">Abonar a Capital</button>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="alert alert-success">
+                Este cliente no tiene cuotas pendientes. ¡Todo al día! ✅
+            </div>
+        {% endfor %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

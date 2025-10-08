@@ -1,0 +1,51 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block content %}
+<main class="full-box main-container">
+    <section class="full-box page-content">
+        <nav class="full-box navbar-info">
+            </nav>
+
+        <div class="full-box page-header">
+            <h3 class="text-left">
+                <i class="fas fa-sync-alt fa-fw"></i> &nbsp; EDITAR USUARIO
+            </h3>
+        </div>
+
+        <div class="container-fluid">
+            </div>
+
+        <div class="container-fluid">
+            <form method="POST" class="form-neon" autocomplete="off">
+                {% csrf_token %}
+                <fieldset>
+                    <legend><i class="far fa-address-card"></i> &nbsp; Editando Información de "{{ user.username }}"</legend>
+                    <div class="container-fluid">
+                        <div class="row">
+                            {% for field in form %}
+                            <div class="col-12 col-md-6">
+                                <div class="form-group">
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                    {% if field.errors %}
+                                        <div style="color: red; font-size: 0.8em;">
+                                            {{ field.errors|striptags }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </fieldset>
+                <br><br>
+                <p class="text-center" style="margin-top: 40px;">
+                    <button type="submit" class="btn btn-raised btn-success btn-sm"><i class="far fa-save"></i> &nbsp; ACTUALIZAR</button>
+                    <a href="{% url 'user_list' %}" class="btn btn-raised btn-secondary btn-sm"><i class="fas fa-ban"></i> &nbsp; CANCELAR</a>
+                </p>
+            </form>
+        </div>
+    </section>
+</main>
+{% endblock %}
