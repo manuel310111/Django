@@ -13,6 +13,14 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 
+from django.core.wsgi import get_wsgi_application
+
+# ESTA LÍNEA ES LA MÁS IMPORTANTE
+# Debe apuntar a 'prestamos.settings', no a 'myapp.settings'
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'prestamos.settings')
+
+application = get_wsgi_application()
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
